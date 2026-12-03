@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>استوديو السبورة البيضاء — صانع الفيديو بالرسم اليدوي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Marhey:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">✏️</div>
+        <div>
+          <h1>استوديو السبورة البيضاء</h1>
+          <p class="brand-sub">أنيميشن الرسم اليدوي • جاهز للتشغيل والتصدير</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="select-wrap" title="اختر قالباً جاهزاً">
+          <span>القالب:</span>
+          <select id="templateSelect" aria-label="اختر قالباً جاهزاً">
+            <option value="energy_staff">ترشيد الكهرباء (سكن الموظفين)</option>
+            <option value="water_saving">ترشيد استهلاك المياه</option>
+            <option value="work_safety">السلامة في بيئة العمل</option>
+          </select>
+        </label>
+
+        <button id="toggleEditorBtn" class="btn btn-secondary" type="button">
+          <span>🛠️</span>
+          <span>تعديل المشاهد</span>
+        </button>
+
+        <button id="exportVideoBtn" class="btn btn-primary" type="button">
+          <span>🎬</span>
+          <span>تصدير فيديو</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Stage Area -->
+      <section class="stage-column">
+        <div class="stage-wrapper">
+          <div class="canvas-frame">
+            <canvas id="boardCanvas" width="720" height="1280"></canvas>
+
+            <!-- Export Overlay -->
+            <div id="exportOverlay" class="export-overlay hidden" role="status" aria-live="polite">
+              <div class="export-card">
+                <div class="spinner"></div>
+                <h3>جاري تسجيل وتصدير الفيديو...</h3>
+                <p id="exportStatusText">يرجى إبقاء الصفحة مفتوحة حتى يكتمل الرسم</p>
+                <div class="progress-track">
+                  <div id="exportProgressBar" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <button id="cancelExportBtn" class="btn btn-ghost btn-sm" type="button">إلغاء التسجيل</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="player-bar">
+          <div class="player-row">
+            <div class="transport-btns">
+              <button id="playPauseBtn" class="btn btn-accent" type="button" title="تشغيل / إيقاف مؤقت">
+                <span id="playPauseIcon">▶</span>
+                <span id="playPauseLabel">تشغيل</span>
+              </button>
+              <button id="replayBtn" class="btn btn-secondary btn-icon" type="button" title="إعادة من البداية">↺</button>
+              <button id="finishBoardBtn" class="btn btn-secondary btn-icon" type="button" title="عرض اللوحة مكتملة">⏭</button>
+            </div>
+
+            <div class="timeline-wrap">
+              <input id="timelineSlider" type="range" min="0" max="1000" value="0" aria-label="شريط التقدم" />
+              <div class="timeline-meta">
+                <span id="currentSceneLabel">جاهز للتشغيل</span>
+                <span id="timeDisplay">00:00 / 00:00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="options-row">
+            <div class="option-group">
+              <span class="option-label">السرعة:</span>
+              <div class="segmented" id="speedControl">
+                <button type="button" data-speed="0.75">0.75x</button>
+                <button type="button" data-speed="1" class="active">1x</button>
+                <button type="button" data-speed="1.5">1.5x</button>
+                <button type="button" data-speed="2.2">2.2x</button>
+              </div>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">الكاميرا:</span>
+              <div class="segmented" id="cameraControl">
+                <button type="button" data-cam="full" class="active">السبورة كاملة</button>
+                <button type="button" data-cam="follow">تتبع تلقائي</button>
+              </div>
+            </div>
+
+            <div class="option-group toggles">
+              <label class="chip-toggle">
+                <input type="checkbox" id="soundToggle" checked />
+                <span>🔊 صوت القلم</span>
+              </label>
+              <label class="chip-toggle">
+                <input type="checkbox" id="handToggle" checked />
+                <span>✍️ إظهار اليد</span>
+              </label>
+              <label class="chip-toggle">
+                <input type="checkbox" id="voiceToggle" />
+                <span>🎙️ تعليق صوتي</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene Editor Drawer -->
+      <aside id="editorPanel" class="editor-panel collapsed" aria-label="محرر المشاهد">
+        <div class="editor-header">
+          <div>
+            <h2>محرر محتوى الفيديو</h2>
+            <p>عدّل النصوص أو غيّر الرسومات لتخصيص الفيديو</p>
+          </div>
+          <button id="closeEditorBtn" class="btn btn-ghost btn-icon" type="button" title="إغلاق">✕</button>
+        </div>
+
+        <div id="editorBody" class="editor-body">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <div class="editor-footer">
+          <button id="addSceneBtn" class="btn btn-secondary" type="button">+ إضافة مشهد جديد</button>
+          <button id="applyReplayBtn" class="btn btn-primary" type="button">▶ تطبيق وتشغيل</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="js/draw-utils.js"></script>
+  <script src="js/hand.js"></script>
+  <script src="js/illustrations.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
