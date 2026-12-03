@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>استوديو السبورة البيضاء — صانع الفيديو بالرسم اليدوي</title>
+  <title>استوديو السبورة البيضاء — التقرير الإداري حتى أكتوبر 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Marhey:wght@500;700&display=swap" rel="stylesheet" />
@@ -17,17 +17,16 @@
         <div class="brand-badge" aria-hidden="true">✏️</div>
         <div>
           <h1>استوديو السبورة البيضاء</h1>
-          <p class="brand-sub">أنيميشن الرسم اليدوي • جاهز للتشغيل والتصدير</p>
+          <p class="brand-sub">فيديو السبورة البيضاء بالرسم اليدوي • جاهز للتشغيل والتصدير</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <label class="select-wrap" title="اختر قالباً جاهزاً">
-          <span>القالب:</span>
-          <select id="templateSelect" aria-label="اختر قالباً جاهزاً">
-            <option value="energy_staff">ترشيد الكهرباء (سكن الموظفين)</option>
-            <option value="water_saving">ترشيد استهلاك المياه</option>
-            <option value="work_safety">السلامة في بيئة العمل</option>
+        <label class="select-wrap" title="اختر المشروع">
+          <span>المشروع:</span>
+          <select id="templateSelect" aria-label="اختر المشروع">
+            <option value="admin_report_oct2026" selected>التقرير الإداري حتى أكتوبر 2026 (8 مشاهد)</option>
+            <option value="energy_staff">ترشيد الكهرباء — سكن الموظفين (لوحة واحدة)</option>
           </select>
         </label>
 
@@ -47,6 +46,9 @@
     <main class="workspace">
       <!-- Stage Area -->
       <section class="stage-column">
+        <!-- Scene Pills (shown for multi-scene videos) -->
+        <nav id="scenePills" class="scene-pills" aria-label="مشاهد الفيديو"></nav>
+
         <div class="stage-wrapper">
           <div class="canvas-frame">
             <canvas id="boardCanvas" width="720" height="1280"></canvas>
@@ -56,7 +58,7 @@
               <div class="export-card">
                 <div class="spinner"></div>
                 <h3>جاري تسجيل وتصدير الفيديو...</h3>
-                <p id="exportStatusText">يرجى إبقاء الصفحة مفتوحة حتى يكتمل الرسم</p>
+                <p id="exportStatusText">يرجى إبقاء الصفحة مفتوحة حتى يكتمل رسم جميع المشاهد</p>
                 <div class="progress-track">
                   <div id="exportProgressBar" class="progress-fill" style="width: 0%"></div>
                 </div>
@@ -75,7 +77,8 @@
                 <span id="playPauseLabel">تشغيل</span>
               </button>
               <button id="replayBtn" class="btn btn-secondary btn-icon" type="button" title="إعادة من البداية">↺</button>
-              <button id="finishBoardBtn" class="btn btn-secondary btn-icon" type="button" title="عرض اللوحة مكتملة">⏭</button>
+              <button id="prevSceneBtn" class="btn btn-secondary btn-icon" type="button" title="المشهد السابق">⏮</button>
+              <button id="nextSceneBtn" class="btn btn-secondary btn-icon" type="button" title="المشهد التالي">⏭</button>
             </div>
 
             <div class="timeline-wrap">
@@ -102,7 +105,7 @@
               <span class="option-label">الكاميرا:</span>
               <div class="segmented" id="cameraControl">
                 <button type="button" data-cam="full" class="active">السبورة كاملة</button>
-                <button type="button" data-cam="follow">تتبع تلقائي</button>
+                <button type="button" data-cam="follow">تتبع الرسم</button>
               </div>
             </div>
 
@@ -113,34 +116,46 @@
               </label>
               <label class="chip-toggle">
                 <input type="checkbox" id="handToggle" checked />
-                <span>✍️ إظهار اليد</span>
+                <span>✍️ اليد</span>
               </label>
               <label class="chip-toggle">
                 <input type="checkbox" id="voiceToggle" />
-                <span>🎙️ تعليق صوتي</span>
+                <span>🎙️ قراءة آلية</span>
+              </label>
+              <label class="chip-toggle audio-upload-chip" title="إرفاق ملف صوتي للتعليق الصوتي ليُدمج مع الفيديو المُصدّر">
+                <input type="file" id="voiceFileInput" accept="audio/*" hidden />
+                <span id="voiceFileLabel">🎵 دمج صوت</span>
               </label>
             </div>
           </div>
         </div>
+
+        <!-- Voiceover Script Card -->
+        <section id="narrationCard" class="narration-card">
+          <div class="narration-head">
+            <span class="narration-title" id="narrationSceneTitle">نص التعليق الصوتي — المشهد 01</span>
+            <div class="narration-actions">
+              <button id="speakSceneBtn" class="btn btn-secondary btn-sm" type="button">🔊 استمع للمشهد</button>
+            </div>
+          </div>
+          <p id="narrationText" class="narration-text"></p>
+        </section>
       </section>
 
       <!-- Scene Editor Drawer -->
       <aside id="editorPanel" class="editor-panel collapsed" aria-label="محرر المشاهد">
         <div class="editor-header">
           <div>
-            <h2>محرر محتوى الفيديو</h2>
-            <p>عدّل النصوص أو غيّر الرسومات لتخصيص الفيديو</p>
+            <h2>محرر المشاهد والنصوص</h2>
+            <p>عدّل عناوين المشاهد أو نصوص التعليق الصوتي</p>
           </div>
           <button id="closeEditorBtn" class="btn btn-ghost btn-icon" type="button" title="إغلاق">✕</button>
         </div>
 
-        <div id="editorBody" class="editor-body">
-          <!-- Populated dynamically by app.js -->
-        </div>
+        <div id="editorBody" class="editor-body"></div>
 
         <div class="editor-footer">
-          <button id="addSceneBtn" class="btn btn-secondary" type="button">+ إضافة مشهد جديد</button>
-          <button id="applyReplayBtn" class="btn btn-primary" type="button">▶ تطبيق وتشغيل</button>
+          <button id="applyReplayBtn" class="btn btn-primary" type="button">▶ تطبيق التعديلات وتشغيل</button>
         </div>
       </aside>
     </main>
